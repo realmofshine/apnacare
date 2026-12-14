@@ -1,0 +1,22 @@
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: apnacare-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: apnacare
+      POSTGRES_PASSWORD: apnacare
+      POSTGRES_DB: apnacare
+    ports:
+      # 5432 is often taken by another local Postgres; the app connects to 5433.
+      - "5433:5432"
+    volumes:
+      - apnacare_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U apnacare -d apnacare"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+volumes:
+  apnacare_pgdata:
